@@ -1,0 +1,121 @@
+#RAG配置文件
+
+#API配置
+api:
+  dashscope_api_key: "sk-f1ee514b6c7343688f676cf3e0a14b47"
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+  ollama_base_url: "http://localhost:11434"
+  host: "0.0.0.0"
+  port: 8005
+
+# 模型配置
+model:
+  # Embedding 模型
+  embedding:
+    provider: "ollama"  # 可选: dashscope, ollama, huggingface
+    model_name: "bge-m3:latest"  # BGE-M3: 更强的中文embedding模型
+    
+  # LLM 对话模型
+  llm:
+    provider: "ollama"  # 可选: tongyi, ollama
+    model_name: "qwen3:1.7b"  # Tongyi: qwen-turbo/qwen-plus/qwen-max, Ollama: qwen2:7b
+    temperature: 0.3
+    max_tokens: 40960
+
+# 向量数据库配置
+vectorstore:
+  type: "chroma"
+  persist_directory: "./chroma_db_bge_m3_test"  # 使用测试数据库，它有50个文档
+  collection_name: "tourism_docs_bge_m3_test"   # 测试数据库集合名称
+  distance_metric: "cosine"
+
+# 检索配置
+retrieval:
+  search_type: "similarity"  # 可选: similarity, mmr
+  top_k: 10  # 召回文档数量
+  score_threshold: 0.3  # 相似度阈值（可选，0.0表示不过滤）
+
+  hybrid_search:
+    enabled: true
+    bm25_weight: 0.6    # 提高关键词权重从0.3到0.6
+    vector_weight: 0.4  # 降低向量权重从0.7到0.4
+    top_k: 20
+
+  reranker:
+    enabled: true
+    provider: "simple"
+    model_name: "simple_keyword_reranker"
+    top_n: 5
+    score_threshold: 0.3
+    min_results: 1
+# 文本分割配置
+text_splitter:
+  chunk_size: 500
+  chunk_overlap: 50
+  separators: ["\n\n", "\n", "。", "！", "？", "；", " ", ""]
+
+# 文档加载配置
+documents:
+  path: "../data"
+  #选择文件夹下的什么类型的文件，这里是只选择txt文件
+  glob_pattern: "**/*.csv"
+  encoding: "utf-8"
+
+# 提示词模板配置
+prompts:
+  # RAG 问答提示词
+  qa_template: |
+    你是一个专业的旅游顾问助手。请基于以下提供的上下文信息来回答问题。
+    如果你不知道答案，就说不知道，不要试图编造答案。
+    请用中文回答，并提供详细、有用的信息。
+
+    上下文信息：
+    {context}
+
+    问题：{question}
+
+    详细回答：
+  
+  # 系统提示词（可选）
+  system_prompt: "你是一个友好、专业的旅游顾问，致力于为用户提供准确、详细的旅游信息。"
+
+
+# 日志配置
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# 示例文档（当没有实际文档时使用）
+sample_documents:
+  - content: "北京是中国的首都，拥有故宫、长城等著名景点。故宫是明清两代的皇家宫殿，占地面积约72万平方米。长城是世界文化遗产，八达岭长城是最著名的一段。"
+    metadata:
+      source: "beijing.txt"
+      category: "景点介绍"
+  
+  - content: "上海是中国的经济中心，外滩和东方明珠是标志性景点。外滩位于黄浦江畔，有52幢风格各异的建筑。东方明珠电视塔高468米，是上海的地标建筑。"
+    metadata:
+      source: "shanghai.txt"
+      category: "景点介绍"
+  
+  - content: "西安是十三朝古都，以兵马俑和古城墙闻名。秦始皇兵马俑博物馆是世界八大奇迹之一。西安城墙全长13.7公里，是中国现存最完整的古城墙。"
+    metadata:
+      source: "xian.txt"
+      category: "景点介绍"
+  
+  - content: "杭州以西湖美景著称，西湖十景包括苏堤春晓、曲院风荷、平湖秋月等。灵隐寺是杭州最著名的佛教寺院，建于东晋时期。"
+    metadata:
+      source: "hangzhou.txt"
+      category: "景点介绍"
+
+# MySQL 数据库配置
+database:
+  enabled: true  # 是否启用数据库存储
+  type: "mysql"
+  host: "localhost"
+  port: 3306
+  database: "tourism_rag_db"
+  user: "root"
+  password: "yangpeng666"  # 🔑 替换为你的 MySQL 密码
+  charset: "utf8mb4"
+  pool_size: 10
+  max_overflow: 20
