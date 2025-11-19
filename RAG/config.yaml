@@ -2,7 +2,7 @@
 
 #API配置
 api:
-  dashscope_api_key: "sk-f1ee514b6c7343688f676cf3e0a14b47"
+  dashscope_api_key: ""
   base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
   ollama_base_url: "http://localhost:11434"
   host: "0.0.0.0"
@@ -115,7 +115,7 @@ database:
   port: 3306
   database: "tourism_rag_db"
   user: "root"
-  password: "yangpeng666"  # 🔑 替换为你的 MySQL 密码
+  password: ""  # 🔑 替换为你的 MySQL 密码
   charset: "utf8mb4"
   pool_size: 10
   max_overflow: 20
